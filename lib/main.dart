@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
+import 'core/workspace_dialog.dart';
 import 'presentation/screens/home/home.dart';
 
 void main() async {
@@ -34,7 +35,29 @@ class MyApp extends StatelessWidget {
       title: 'MX Icons & Notes',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(useMaterial3: true, fontFamily: 'Inter'),
-      home: const HomeScreen(),
+      home: const WorkspaceCheckWrapper(),
     );
+  }
+}
+
+class WorkspaceCheckWrapper extends StatefulWidget {
+  const WorkspaceCheckWrapper({super.key});
+
+  @override
+  State<WorkspaceCheckWrapper> createState() => _WorkspaceCheckWrapperState();
+}
+
+class _WorkspaceCheckWrapperState extends State<WorkspaceCheckWrapper> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WorkspaceDialog.checkAndShowDialog(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const HomeScreen();
   }
 }

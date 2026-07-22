@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../controllers/home_controller.dart';
 import 'components/sidebar.dart';
-import 'components/top_bar.dart';
 import 'components/deck_container.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -11,8 +11,17 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final GlobalKey<DeckContainerState> _deckContainerKey =
-      GlobalKey<DeckContainerState>();
+  Key _deckKey = UniqueKey();
+
+  Future<void> _refreshHomeScreen() async {
+    await HomeController.resetDatabase();
+
+    if (mounted) {
+      setState(() {
+        _deckKey = UniqueKey();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,15 +29,8 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Colors.white,
       body: Row(
         children: [
-          const Sidebar(),
-          Expanded(
-            child: Column(
-              children: [
-                TopBar(deckContainerKey: _deckContainerKey),
-                Expanded(child: DeckContainer(key: _deckContainerKey)),
-              ],
-            ),
-          ),
+          Sidebar(onRefresh: _refreshHomeScreen),
+          Expanded(child: DeckContainer(key: _deckKey)),
         ],
       ),
     );

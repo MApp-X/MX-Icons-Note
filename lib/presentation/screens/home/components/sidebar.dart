@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../about_developer/about_developer.dart';
+import '../../settings/settings.dart';
 
 class Sidebar extends StatelessWidget {
-  const Sidebar({super.key});
+  final Future<void> Function()? onRefresh;
+
+  const Sidebar({super.key, this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
@@ -10,18 +13,13 @@ class Sidebar extends StatelessWidget {
       width: 256,
       padding: const EdgeInsets.all(20.0),
       decoration: const BoxDecoration(
-        color: Color(0xFFF4F4F5), // bg-zinc-100
-        border: Border(
-          right: BorderSide(
-            color: Color(0xFFE4E4E7), // border-zinc-200
-            width: 1,
-          ),
-        ),
+        color: Color(0xFFF4F4F5),
+        border: Border(right: BorderSide(color: Color(0xFFE4E4E7), width: 1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Brand Title / Logo Area
+          // Brand Title
           const SizedBox(height: 10),
           ShaderMask(
             shaderCallback: (bounds) => const LinearGradient(
@@ -43,12 +41,12 @@ class Sidebar extends StatelessWidget {
           ),
           const SizedBox(height: 32),
 
-          // Navigation Menu Items
+          // Menu Items
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Active Menu: Your Decks
+                // Your Icons
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
@@ -67,19 +65,29 @@ class Sidebar extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const Text(
-                    'Your Decks',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF18181B),
-                    ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.collections_outlined,
+                        size: 20,
+                        color: Color(0xFF18181B),
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        'Your Icons',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF18181B),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
 
-                // About Button
+                // About Developer
                 InkWell(
                   onTap: () {
                     Navigator.push(
@@ -96,13 +104,65 @@ class Sidebar extends StatelessWidget {
                       horizontal: 12,
                       vertical: 10,
                     ),
-                    child: const Text(
-                      'About Developer',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF52525B),
-                      ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.person_outline,
+                          size: 20,
+                          color: Color(0xFF52525B),
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'About Developer',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF52525B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 6),
+
+                // Settings Button
+                InkWell(
+                  onTap: () async {
+                    final isUpdated = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(builder: (context) => const Settings()),
+                    );
+
+                    if (isUpdated == true) {
+                      await onRefresh?.call();
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.settings_outlined,
+                          size: 20,
+                          color: Color(0xFF52525B),
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Settings',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF52525B),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -110,7 +170,7 @@ class Sidebar extends StatelessWidget {
             ),
           ),
 
-          // Footer / User Info
+          // Footer
           Container(
             width: double.infinity,
             padding: const EdgeInsets.only(top: 16),

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'utils/generate_json.dart';
-import 'utils/storage_helper.dart';
-import 'utils/check_name.dart';
+import '../../controllers/deck_controller.dart';
+import '../../../core/workspace_service.dart';
 
 class CreateDeck extends StatefulWidget {
   const CreateDeck({super.key});
@@ -30,7 +29,7 @@ class _CreateDeckState extends State<CreateDeck> {
 
   Future<void> _handleCreateDeck() async {
     final String deckName = _nameController.text.trim();
-    if (_nameController.text.trim().isEmpty) {
+    if (deckName.isEmpty) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Please enter a deck name')));
@@ -44,39 +43,49 @@ class _CreateDeckState extends State<CreateDeck> {
       return;
     }
 
+    bool hasPath = await WorkspaceService.isPathSelected();
+    if (!hasPath) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No workspace folder selected! Please select one first.',
+            ),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
 
     try {
-      bool isDuplicate = await NameChecker.isDeckNameExists(deckName);
-      if (isDuplicate) {
-        if (mounted) {
+      bool success = await DeckController.saveDeckWithIcons(
+        deckName: deckName,
+        description: _descController.text.trim(),
+        tags: _tagsController.text.trim(),
+        svgFiles: _selectedFiles!,
+      );
+
+      if (mounted) {
+        if (success) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text(
-                'A deck with this name already exists! Please choose a different name.',
-              ),
+              content: Text('Deck created and saved successfully!'),
+            ),
+          );
+          Navigator.pop(context, true);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Failed to save deck or files.'),
               backgroundColor: Colors.redAccent,
             ),
           );
         }
-        return;
-      }
-      Map<String, dynamic> deckJson = await JsonGenerator.buildDeckJson(
-        name: _nameController.text.trim(),
-        description: _descController.text.trim(),
-        tagsString: _tagsController.text.trim(),
-        svgFiles: _selectedFiles!,
-      );
-
-      await StorageHelper.saveDeckPermanently(deckJson);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Deck created and saved successfully!')),
-        );
-        Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
@@ -99,6 +108,7 @@ class _CreateDeckState extends State<CreateDeck> {
         type: FileType.custom,
         allowedExtensions: ['svg'],
         allowMultiple: true,
+        withData: true,
       );
 
       if (result != null && result.files.isNotEmpty) {
@@ -120,7 +130,7 @@ class _CreateDeckState extends State<CreateDeck> {
         });
       }
     } catch (e) {
-      print("Error picking files: $e");
+      debugPrint("Error picking files: $e");
     }
   }
 
